@@ -56,7 +56,9 @@ public abstract class OracleWrapper : Oracle, Conversation.IOwnAConversation {
                 continue;
             }
             string id = $"{field.DeclaringType.Assembly.GetName().Name}:{field.DeclaringType.Namespace}.{field.DeclaringType.Name}:{field.Name}";
-            if (!Plugin.MemoryFields.Contains(id)) Plugin.MemoryFields.Add(id);
+            if (Plugin.MemoryFields.Contains(id)) continue;
+            field.SetValue(this, field.FieldType.IsValueType ? Activator.CreateInstance(field.FieldType) : null);
+            Plugin.MemoryFields.Add(id);
         }
         for (int index = 0; index < bodyChunks.Length; ++index) {
             bodyChunks[index] = new BodyChunk(this, index, Center, 6f, 0.5f);
@@ -183,6 +185,7 @@ public abstract class OracleWrapper : Oracle, Conversation.IOwnAConversation {
             //Plugin.Logger.LogDebug($"New pos: {value.x}, {value.y}");
         }
     }
+    public bool FloatyMovement { get; set; }
 
     public Player Player { get; set; }
     protected internal void SetPalette(int palA, int palB, float blend) {
@@ -314,6 +317,23 @@ public abstract class OracleWrapper : Oracle, Conversation.IOwnAConversation {
         room.AddObject(new Explosion.ExplosionLight(pos, 150f, 1f, 8, Color.white));
         room.PlaySound(SoundID.SS_AI_Give_The_Mark_Boom, pos);
     }
+    public void LockShortcuts() {
+        if (room.lockedShortcuts.Count != 0)
+            return;
+        foreach (var t in room.shortcutsIndex)
+            room.lockedShortcuts.Add(t);
+    }
+
+    public void TurnOffSSMusic(bool abruptEnd) {
+        foreach (var t in room.updateList) {
+            if (t is not CoralBrain.SSMusicTrigger) continue;
+            t.Destroy();
+            break;
+        }
+        if (!abruptEnd || room.game.manager.musicPlayer?.song is not Music.SSSong)
+            return;
+        room.game.manager.musicPlayer.song.FadeOut(2f);
+    }
     protected virtual Vector2 ClampVectorInRoom(Vector2 v) {
         Vector2 vector2 = v;
         vector2.x = Mathf.Clamp(vector2.x, arm.cornerPositions[0].x + 10f, arm.cornerPositions[1].x - 10f);
@@ -359,7 +379,7 @@ public abstract class OracleWrapper : Oracle, Conversation.IOwnAConversation {
     public class Behavior(OracleWrapper o) : OracleBehavior(o) {
         private OracleWrapper wrapper => (OracleWrapper)oracle;
         public override Vector2 BaseGetToPos => wrapper.baseIdeal;
-        public override Vector2 OracleGetToPos => wrapper.currentGetTo;
+        public override Vector2 OracleGetToPos => wrapper.ClampVectorInRoom(wrapper.FloatyMovement && Custom.DistLess(this.oracle.firstChunk.pos, wrapper.nextPos, 50f) ? wrapper.nextPos : wrapper.currentGetTo);
         public override Vector2 GetToDir => Custom.DegToVec(wrapper.Angle);
         public override bool EyesClosed => !wrapper.EyesOpen;
     }
