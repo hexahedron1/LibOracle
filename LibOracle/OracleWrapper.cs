@@ -342,7 +342,7 @@ public abstract class OracleWrapper : Oracle, Conversation.IOwnAConversation {
         public void AddSpecialEvent(string eventName, int initialWait = 0) => events.Add(new SpecialEvent(this, initialWait, eventName));
         public void AddWaitEvent(int wait) => events.Add(new WaitEvent(this, wait));
         public void LoadEventsFromFile(string fileName, bool oneRandomLine = false, int randomSeed = 0) {
-            if (Plugin.CrsLoaded) ModIntegrations.CrsIntegration.LoadEventsFromFile(this, fileName, Oracle.SaveState.saveStateNumber, oneRandomLine, randomSeed);
+            if (Plugin.CrsLoaded) ModIntegrations.CrsIntegration.LoadEventsFromFile(this, fileName, Oracle.ID, Oracle.SaveState.saveStateNumber, oneRandomLine, randomSeed);
             else Plugin.Logger.LogWarning("Unable to load events from file: CRS must be enabled");
         }
     }
