@@ -498,14 +498,14 @@ class Hooks {
 
                 string innerJson = JsonConvert.SerializeObject(field.GetValue(null));
                 memoryData[memoryField] = innerJson;
-                Plugin.Logger.LogDebug(memoryField);
+                if (Options.DebugLogging.Value) Plugin.Logger.LogDebug($"{memoryField}: {innerJson}");
             } catch (Exception e) {
                 Plugin.Logger.LogError($"FAILED TO SAVE MEMORY FIELD: {memoryField}");
                 Plugin.Logger.LogError(e);
             }
         }
         string json = JsonConvert.SerializeObject(memoryData);
-        //Plugin.Logger.LogInfo(json);
+        if (Options.DebugLogging.Value) Plugin.Logger.LogDebug(json);
         string stuff = $"ORACLEMEMORY<svB>{json}";
         string[] spli2 = Regex.Split(output, "<svA>");
         string existing = spli2.FirstOrDefault(x => x.StartsWith("ORACLEMEMORY"));
@@ -513,7 +513,7 @@ class Hooks {
             spli2[spli2.IndexOf(existing)] = stuff;
             output = string.Join("<svA>", spli2);
         } else output += $"{stuff}<svA>";
-        //Plugin.Logger.LogInfo(output);
+        if (Options.DebugLogging.Value) Plugin.Logger.LogDebug(output);
         return output;
     }
 
@@ -539,7 +539,7 @@ class Hooks {
         if (jajajaja == null) return;
         Plugin.Logger.LogInfo($"Loading oracle memories for save file {self.currentTimelinePosition.value}...");
         string json = Regex.Split(jajajaja, "<svB>")[1];
-        //Plugin.Logger.LogInfo(json);
+        if (Options.DebugLogging.Value) Plugin.Logger.LogDebug(json);
         memoryData = JsonConvert.DeserializeObject<Dictionary<string, string>>(json);
         List<string> notFound = [];
         foreach (var pair in memoryData) {
