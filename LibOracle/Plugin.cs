@@ -2,7 +2,7 @@
 using BepInEx;
 using BepInEx.Logging;
 using System.Security.Permissions;
-using CoralBrain;
+using LibOracle.DebugInterface;
 #pragma warning disable CS0618
 [assembly: SecurityPermission(SecurityAction.RequestMinimum, SkipVerification = true)]
 #pragma warning restore CS0618

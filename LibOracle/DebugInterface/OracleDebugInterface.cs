@@ -1,14 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using JetBrains.Annotations;
-using Menu;
-using UnityEngine;
 
-namespace LibOracle;
+namespace LibOracle.DebugInterface;
 
 public abstract class OracleDebugInterface {
-    public OracleDebugInterface(OracleWrapper owner, string windowLabel = null) {
+    protected OracleDebugInterface(OracleWrapper owner, string windowLabel = null) {
         Owner = owner;
         WindowLabel = windowLabel ?? owner.GetType().Name;
         /*foreach (var field in GetType().GetFields()) {

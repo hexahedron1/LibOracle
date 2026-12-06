@@ -6,9 +6,9 @@ using DevInterface;
 using RWCustom;
 using UnityEngine;
 
-namespace LibOracle;
+namespace LibOracle.DebugInterface;
 
-public class OraclePage : Page {
+class OraclePage : Page {
     public OraclePage(DevUI owner, string IDstring, DevUINode parentNode, string name) : base(owner, IDstring, parentNode, name) {
         OracleDebugInterface[] odis = Plugin.DebugInterfaces.Where(x => x.Owner.room == owner.room).ToArray();
         var fsdajjswwe = (from x in owner.room.physicalObjects select from y in x where y is OracleWrapper select (OracleWrapper)y);
@@ -27,7 +27,7 @@ public class OraclePage : Page {
     private List<Panel> Panels = [];
 }
 
-public class OraclePanel : Panel, IDevUISignals {
+class OraclePanel : Panel, IDevUISignals {
     public OraclePanel(OracleDebugInterface odi, DevUI owner, string IDstring, OraclePage parentNode, Vector2 pos, Vector2 size, string title) : base(owner, IDstring, parentNode, pos, size, title) {
         Interface = odi;
         fSprites.Add(new FSprite("pixel"));

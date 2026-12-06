@@ -12,7 +12,7 @@ using Newtonsoft.Json;
 using Noise;
 using RWCustom;
 using UnityEngine;
-
+using LibOracle.DebugInterface;
 namespace LibOracle;
 
 class Hooks {
