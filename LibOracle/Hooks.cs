@@ -31,8 +31,13 @@ class Hooks {
             On.OracleGraphics.Halo.Update += On_Halo_Update;
             On.Oracle.GlowerEaten += On_Oracle_GlowerEaten;
             On.DataPearl.ApplyPalette += On_DataPearl_ApplyPalette;
+            On.DevInterface.DevUI.SwitchPage += On_DevUI_SwitchPage;
+            On.DevInterface.DevUI.ctor += On_DevUI_ctor;
+            On.DevInterface.Page.SwitchPageButtonPos += On_Page_SwitchPageButtonPos;
             //On.OracleGraphics.DrawSprites += On_OracleGraphics_DrawSprites;
+
             #region IngameEvent
+
             On.Player.Die += (orig, self) => {
                 orig(self);
                 self.room.IngameEvent(IngameEvent.PlayerDied, self.DangerPos, new Tuple<Player>(self));
@@ -136,17 +141,35 @@ class Hooks {
             };
 
             #endregion
+
             // evil hooks don't interact
             IL.Oracle.OracleArm.Joint.Update += IL_Joint_Update;
             IL.OracleGraphics.Gown.InitiateSprite += IL_Gown_InitiateSprite;
             IL.OracleGraphics.ctor += IL_OracleGraphics_ctor;
             IL.OracleGraphics.InitiateSprites += IL_OracleGraphics_InitiateSprites;
             IL.Oracle.Update += IL_Oracle_Update;
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             Plugin.Logger.LogError("Shit has hit the fan");
             Plugin.Logger.LogError(e);
         }
+    }
+    private static Vector2 On_Page_SwitchPageButtonPos(On.DevInterface.Page.orig_SwitchPageButtonPos orig, DevInterface.Page self, int i, string name) {
+        return name == "Oracles" ? new Vector2(700f, 705f) : orig(self, i, name);
+    }
+    private static void On_DevUI_ctor(On.DevInterface.DevUI.orig_ctor orig, DevInterface.DevUI self, RainWorldGame game) {
+        orig(self, game);
+        AddOraclePage(self);
+    }
+    static void AddOraclePage(DevInterface.DevUI ui) {
+        if (!Options.DebugInterface.Value || ui.pages.Contains("Oracles")) return;
+        ui.pages = ui.pages.Concat(["Oracles"]).ToArray();
+    }
+    private static void On_DevUI_SwitchPage(On.DevInterface.DevUI.orig_SwitchPage orig, DevInterface.DevUI self, int newPage) {
+        AddOraclePage(self);
+        if (Options.DebugInterface.Value && newPage == self.pages.IndexOf("Oracles")) {
+            self.ClearSprites();
+            self.activePage = new OraclePage(self, "Oracles_Page", null, "Oracles");
+        } else orig(self, newPage);
     }
     private static void On_DataPearl_ApplyPalette(On.DataPearl.orig_ApplyPalette orig, DataPearl self, RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, RoomPalette palette) {
         orig(self, sLeaser, rCam, palette);

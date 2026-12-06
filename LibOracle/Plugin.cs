@@ -17,7 +17,7 @@ namespace LibOracle;
 sealed class Plugin : BaseUnityPlugin {
     public const string GUID = "hexahedron1.liboracle";
     public const string Name = "LibOracle";
-    public const string Version = "1.2.0.1";
+    public const string Version = "1.2.0.13";
     new internal static ManualLogSource Logger;
     private static bool IsInit;
     private static bool checkedCrs;
@@ -49,5 +49,6 @@ sealed class Plugin : BaseUnityPlugin {
     }
 
     internal static readonly List<string> MemoryFields = [];
+    internal static readonly List<OracleDebugInterface> DebugInterfaces = [];
     //internal static readonly Dictionary<DataPearl.AbstractDataPearl.DataPearlType, Dictionary<Oracle.OracleID, bool>> PearlCollectionData = [];
 }
