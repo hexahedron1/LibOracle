@@ -1,0 +1,21 @@
+{
+  "id": "hexahedron1.liboracle",
+  "name": "LibOracle",
+  "version": "1.2.0.11",
+  "authors": "hexahedron1",
+  "description": "Makes your life easier when coding iterators",
+  "tags": [
+    "Dependency"
+  ],
+  "requirements": [
+    "pom"
+  ],
+  "requirements_names": [
+    "POM"
+  ],
+  "priorities": [
+    "regionkit",
+    "crs"
+  ],
+  "checksum_override_version": true
+}
